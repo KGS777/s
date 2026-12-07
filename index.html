@@ -1545,7 +1545,7 @@
         const id=String(point.properties?.viaPointId ?? '').trim();
         const name=String(point.properties?.viaPointName ?? '').trim();
         let visit=visits.find(item=>item.id===id&&!used.has(item.id));
-        if(!visit&&name) visit=visits.find(item=>item.name===name&&!used.has(item.id));
+        if(!visit&&name) visit=visits.find(item=>(item.id===name||item.name===name)&&!used.has(item.id));
         if(visit){
           used.add(visit.id);
           ordered.push({...visit,legDistance:point.legDistance,legTime:point.legTime});
@@ -1645,7 +1645,7 @@
         ? location.origin+location.pathname
         : 'mobile-route-planner';
       const params=new URLSearchParams({
-        dlat:String(visit.lat),dlng:String(visit.lon),dname:visit.name||visit.address,appname:appName
+        dlat:String(visit.lat),dlng:String(visit.lon),dname:visit.address||'방문지',appname:appName
       }).toString();
       const schemeUrl='nmap://navigation?'+params;
       const androidIntent='intent://navigation?'+params+
@@ -1728,7 +1728,7 @@
           endName:'도착지',endX:String(end.lon),endY:String(end.lat),
           searchOption:'2',carType:'1',coordinateFlag:'0',
           viaPoints:stops.map(visit=>({
-            viaPointId:visit.id,viaPointName:visit.name,viaX:String(visit.lon),viaY:String(visit.lat)
+            viaPointId:visit.id,viaPointName:visit.id,viaX:String(visit.lon),viaY:String(visit.lat)
           }))
         };
         const data=await fetchJson(TMAP_BASE+'/tmap/routes/routeOptimization20?version=1',{
